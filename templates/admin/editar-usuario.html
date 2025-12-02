@@ -1,0 +1,101 @@
+{% extends './base.html' %}
+{% block title %}Editar usuario{% endblock %}
+
+{% block customCSS %}
+<style>
+  /* Fondo de página suave y tranquilo (lavanda pastel) */
+  body {
+    background: linear-gradient(180deg, #f6f4fb 0%, #f0effa 50%, #efe9ff 100%);
+    min-height: 100vh;
+    padding: 36px 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .container { padding-top: 24px; padding-bottom: 48px; max-width: 1100px; margin: 0 auto; }
+
+  .edit-card {
+    max-width: 820px;
+    margin: 48px auto;
+    background: linear-gradient(180deg, #6f4a9b 0%, #5c3b86 100%);
+    color: #ffffff;
+    padding: 28px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .edit-card h2 { margin: 0 0 6px 0; color: #fff; font-size: 1.6rem; }
+  .edit-card p { margin: 0 0 18px 0; color: rgba(255,255,255,0.85); }
+
+  .edit-row { display:flex; gap:18px; flex-wrap:wrap; }
+  .form-group { flex:1 1 320px; display:flex; flex-direction:column; margin-bottom:12px; }
+  label { font-weight:600; color: rgba(255,255,255,0.95); margin-bottom:8px; font-size:0.92rem; }
+
+  .edit-card input[type="text"],
+  .edit-card input[type="email"],
+  .edit-card select {
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid rgba(0,0,0,0.08);
+    background: #ffffff;
+    color:#222;
+    font-size:0.95rem;
+  }
+
+  .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  .btn-primary { background:#9c27b0; color:#fff; border:none; padding:9px 16px; border-radius:8px; cursor:pointer; }
+  .btn-secondary { background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.16); padding:9px 16px; border-radius:8px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+
+  /* Responsive */
+  @media (max-width:700px){
+    .edit-row { flex-direction:column; }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container">
+  <div class="edit-card" role="region" aria-labelledby="edit-user-title">
+    <h2 id="edit-user-title">Editar usuario — {{ user.fullname or (user.nombre or user.username) }}</h2>
+    <p>ID: {{ user.id }}</p>
+
+    <form method="post" action="{{ url_for('edit_user', user_id=user.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+      <div class="edit-row">
+        <div class="form-group">
+          <label for="username">Nombre de usuario</label>
+          <input id="username" type="text" name="username" value="{{ user.nombre or user.username }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="fullname">Nombre completo</label>
+          <input id="fullname" type="text" name="fullname" value="{{ user.fullname }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" value="{{ user.correo or user.email }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="id_rol">Rol</label>
+          <select id="id_rol" name="id_rol" required>
+            {% for r in roles %}
+              {% if r.id_rol|int != 5 %}
+                <option value="{{ r.id_rol }}" {% if r.id_rol|int == (user.id_rol|int) %}selected{% endif %}>{{ r.nombre_rol }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="{{ url_for('manage_user') }}" class="btn-secondary">Volver</a>
+        <button type="submit" class="btn-primary">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

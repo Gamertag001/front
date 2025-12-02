@@ -1,0 +1,9 @@
+{% extends './base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block body %}
+<h1>Bienvenido jiji, {{ current_user.fullname }}</h1>
+<img class="mb-4 mx-auto d-block" src="{{ url_for('static', filename='image/papoi.png') }}" alt="Flask logo" width="150" height="150">
+<a class="btn btn-secondary" href="{{ url_for('logout') }}">Cerrar sesión</a>
+{% endblock %}

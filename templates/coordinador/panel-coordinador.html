@@ -1,0 +1,99 @@
+{% extends './base.html' %}
+
+{% block title %}Panel del Coordinador{% endblock %}
+
+{% block customCSS %}
+<style>
+    body {
+        background: 
+            linear-gradient(45deg, #f8f9fa 25%, transparent 25%) -50px 0,
+            linear-gradient(-45deg, #f8f9fa 25%, transparent 25%) -50px 0,
+            linear-gradient(45deg, transparent 75%, #f8f9fa 75%),
+            linear-gradient(-45deg, transparent 75%, #f8f9fa 75%);
+        background-size: 100px 100px;
+        background-color: #f0e6ff;
+    }
+
+    h1 {
+        color: #6a1b9a;
+    }
+
+    .btn-purple {
+        background-color: #9c27b0;
+        border-color: #9c27b0;
+        color: white;
+    }
+    .btn-purple:hover {
+        background-color: #7b1fa2;
+        border-color: #7b1fa2;
+        color: white;
+    }
+
+    .admin-header {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.95);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        z-index: 1050;
+    }
+    .admin-name {
+        color: #6a1b9a;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-header">
+    <span class="admin-name">{{ current_user.fullname }}</span>
+    <a href="{{ url_for('panel') }}" class="btn btn-sm btn-purple">Panel Admin</a>
+</div>
+
+<div class="container mt-5">
+    <h1>Panel del Coordinador</h1>
+
+    <div class="row mt-4">
+
+        <!-- Gestión de Proyectos -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="card-title" style="color:#6a1b9a;">Gestión de Proyectos</h4>
+                    <p>Crear, editar y monitorear proyectos.</p>
+                    <a href="{{ url_for('proyecto_list') }}" class="btn btn-purple w-100">Administrar proyectos</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gestión de Donaciones -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="card-title" style="color:#6a1b9a;">Gestión de Donaciones</h4>
+                    <p>Ver registro de donaciones y asignarlas a proyectos.</p>
+                    <a href="{{ url_for('donacion_list') }}" class="btn btn-purple w-100">Administrar donaciones</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reportes -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="card-title" style="color:#6a1b9a;">Reportes</h4>
+                    <p>Ver estadísticas de financiamiento y progreso.</p>
+                    <a href="#" class="btn btn-purple w-100">Ver reportes</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends './base.html' %}
+
+{% block title %}Home Administrador{% endblock %}
+
+{% block customCSS %}
+<style>
+    body {
+        background: 
+            linear-gradient(45deg, #f8f9fa 25%, transparent 25%) -50px 0,
+            linear-gradient(-45deg, #f8f9fa 25%, transparent 25%) -50px 0,
+            linear-gradient(45deg, transparent 75%, #f8f9fa 75%),
+            linear-gradient(-45deg, transparent 75%, #f8f9fa 75%);
+        background-size: 100px 100px;
+        background-color: #f0e6ff;  /* Light purple background */
+    }
+
+    h1 {
+        color: #6a1b9a;  /* Dark purple for text */
+    }
+
+    .btn-purple {
+        background-color: #9c27b0;  /* Purple button */
+        border-color: #9c27b0;
+        color: white;
+    }
+
+    .btn-purple:hover {
+        background-color: #7b1fa2;  /* Darker purple on hover */
+        border-color: #7b1fa2;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1>Bienvenido <span style="color: #9c27b0;">Administrador</span>, {{ current_user.fullname }}</h1>
+    <a class="btn btn-purple" href="{{ url_for('logout') }}">Cerrar sesión</a>
+
+    <a class="btn btn-purple" href="{{ url_for('manage_user') }}">Usuarios</a>
+
+</div>
+{% endblock %}

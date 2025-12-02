@@ -1,0 +1,57 @@
+{% extends './base.html' %}
+
+{% block title %}Login{% endblock %}
+{% block customCSS %}
+<link rel="stylesheet" href="{{ url_for('static', filename='image/css/login.css') }}">
+<style>
+    .btn-purple {
+        background-color: #9c27b0;
+        border-color: #9c27b0;
+        color: white;
+    }
+    
+    .btn-purple:hover {
+        background-color: #7b1fa2;
+        border-color: #7b1fa2;
+        color: white;
+    }
+</style>
+{% endblock %}
+{% block body %}
+<form class="form-signin mx-auto" action="/register" method="post" novalidate>
+    <img class="mb-4 mx-auto d-block" src="{{ url_for('static', filename='image/librito.png') }}" alt="Flask logo" width="150" height="150">
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <br />
+    {% for message in messages %}
+    <div class ="alert alert-primary alert-dismissible" role="alert">
+        <strong>{{message}}</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endif%}
+    {% endwith %}
+    <h1 class="h3 mb-3 fw-normal">Registrate</h1>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <div class="form-floating">
+        <input type="text" class="form-control" id="username" name="username" placeholder="Usuario" required>
+        <label for="username">usuario</label>
+    </div>
+    <div class="form-floating">
+        <input type="email" class="form-control" id="correo" name="correo" placeholder="Correo" required>
+        <label for="correo">correo</label>
+    </div>
+    <div class="form-floating mt-2">
+        <input type="password" class="form-control" name="password" placeholder="Contraseña" id="password" required>
+        <label for="password">contraseña</label>
+    </div>
+
+    <div class="form-floating mt-2">
+        <input type="text" class="form-control" name="fullname" placeholder="Nombre completo" id="fullname" required>
+        <label for="fullname">nombre completo</label>
+    </div>
+    <br />
+    <button class="w-100 btn btn-lg btn-purple" type="submit">Registrarse</button> <br /><br />
+    <button class="w-100 btn btn-lg btn-purple" type="button" onclick="window.location.href='/login'">Ya tengo cuenta</button>
+</form>
+{% endblock %}

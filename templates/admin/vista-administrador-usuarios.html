@@ -1,0 +1,253 @@
+{% extends './base.html' %}
+
+{% block title %}Manejo de usuarios{% endblock %}
+
+{% block customCSS %}
+<style>
+    body {
+        background: 
+            linear-gradient(45deg, #f8f9fa 25%, transparent 25%) -50px 0,
+            linear-gradient(-45deg, #f8f9fa 25%, transparent 25%) -50px 0,
+            linear-gradient(45deg, transparent 75%, #f8f9fa 75%),
+            linear-gradient(-45deg, transparent 75%, #f8f9fa 75%);
+        background-size: 100px 100px;
+        background-color: #f0e6ff;  /* Light purple background */
+    }
+
+    h1 {
+        color: #6a1b9a;  /* Dark purple for text */
+    }
+
+    .btn-purple {
+        background-color: #9c27b0;  /* Purple button */
+        border-color: #9c27b0;
+        color: white;
+    }
+
+    .btn-purple:hover {
+        background-color: #7b1fa2;  /* Darker purple on hover */
+        border-color: #7b1fa2;
+        color: white;
+    }
+
+    .admin-header {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.95);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        z-index: 1050;
+    }
+
+    .admin-name {
+        color: #6a1b9a;
+        font-weight: 600;
+        margin-right: 6px;
+    }
+
+    .btn-sm {
+        padding: .25rem .6rem;
+        font-size: .85rem;
+    }
+
+    /* Modal / overlay */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0,0,0,0.35);
+        z-index: 2000;
+        transition: opacity 150ms ease;
+        opacity: 0;
+    }
+    .modal-overlay.show { display:flex; opacity:1; }
+
+    .modal {
+        width: 420px;
+        background: #fff;
+        border-radius: 10px;
+        padding: 18px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+        transform: translateY(-6px);
+        transition: transform 120ms ease, opacity 120ms ease;
+        opacity: 1;
+    }
+    .modal h2 { margin: 0 0 8px 0; color:#6a1b9a; font-size:1.05rem; }
+    .modal label { font-size: .85rem; color: #444; margin-top:8px; display:block; }
+    .modal input, .modal select { width:100%; padding:8px; margin-top:4px; border-radius:6px; border:1px solid #ddd; }
+
+    /* Blur content behind modal */
+    #page-content.blurred { filter: blur(4px); pointer-events: none; user-select: none; }
+
+    /* keep modal interaction enabled */
+    .modal-overlay .modal { pointer-events: auto; user-select: auto; }
+
+    /* small action buttons */
+    .modal-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+    .btn-cancel { background:#f3f3f3; border:1px solid #ddd; color:#333; padding:6px 10px; border-radius:6px; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div id="page-content">
+    <div class="admin-header">
+        <span class="admin-name">{{ current_user.fullname }}</span>
+        <a href="{{ url_for('panel') }}" class="btn btn-sm btn-purple">Ir al panel</a>
+    </div>
+        {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <br />
+    {% for message in messages %}
+    <div class ="alert alert-primary alert-dismissible" role="alert">
+        <strong>{{message}}</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endif%}
+    {% endwith %}
+
+    <div class="container mt-5">
+        <h1><span style="color: #9c27b0;">{{ current_user.fullname }}</span></h1>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre Completo</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr id="row-{{ user.id }}">
+                    <td>{{ user.id }}</td>
+                    <td class="cell-fullname">{{ user.fullname }}</td>
+                    <td class="cell-email">{{ user.correo or user.email }}</td>
+                    <td class="cell-role">{{ user.rol_nombre or user.id_rol }}</td>
+                    <td>
+                        <!-- estado / toggle -->
+                        <form method="post" action="{{ url_for('toggle_user_status', user_id=user.id) }}" style="display:inline-block;">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                          {% if (user.id_rol|int) == 5 %}
+                            <button type="submit" class="btn btn-sm btn-danger" title="Usuario desactivado">Desactivado</button>
+                          {% else %}
+                            <button type="submit" class="btn btn-sm btn-success" title="Usuario activo">Activado</button>
+                          {% endif %}
+                        </form>
+
+                        <!-- acciones -->
+                        <a href="{{ url_for('edit_user', user_id=user.id) }}" class="btn btn-sm btn-purple">Editar</a>
+                        <a href="{{ url_for('delete_user', user_id=user.id) }}" class="btn btn-sm btn-danger">Eliminar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal (hidden by default) -->
+<div id="editModal" class="modal-overlay" role="dialog" aria-hidden="true">
+    <div class="modal" role="document">
+        <h2>Editar usuario</h2>
+        <form id="editForm">
+            <input type="hidden" name="id" id="edit-id" />
+            <label>Nombre completo
+                <input type="text" name="fullname" id="edit-fullname" required />
+            </label>
+            <label>Email
+                <input type="email" name="email" id="edit-email" required />
+            </label>
+            <label>Rol
+                <select name="id_rol" id="edit-role">
+                    <option value="1">Usuario</option>
+                    <option value="2">Administrador</option>
+                </select>
+            </label>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="cancelEdit">Cancelar</button>
+                <button type="submit" class="btn btn-sm btn-purple">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block customJS %}
+<script>
+(function init() {
+  function initModal() {
+    console.log('[modal] inicializando');
+    const page = document.getElementById('page-content');
+    const modal = document.getElementById('editModal');
+    const form = document.getElementById('editForm');
+    const cancelBtn = document.getElementById('cancelEdit');
+
+    console.log('[modal] elementos encontrados:', { page: !!page, modal: !!modal, form: !!form, cancelBtn: !!cancelBtn });
+    if (!page || !modal || !form) { console.error('[modal] faltan elementos del DOM necesarios.'); return; }
+
+    function openModal(){ page.classList.add('blurred'); modal.classList.add('show'); modal.setAttribute('aria-hidden','false'); }
+    function closeModal(){ modal.classList.remove('show'); page.classList.remove('blurred'); modal.setAttribute('aria-hidden','true'); }
+
+    document.body.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-edit-url]');
+      if (!btn) return;
+      e.preventDefault();
+      console.log('[modal] click editar id=', btn.dataset.id, 'url=', btn.dataset.editUrl);
+      document.getElementById('edit-id').value = btn.dataset.id || '';
+      document.getElementById('edit-fullname').value = btn.dataset.fullname || '';
+      document.getElementById('edit-email').value = btn.dataset.email || '';
+      document.getElementById('edit-role').value = btn.dataset.role || '1';
+      form.dataset.actionUrl = btn.dataset.editUrl || '';
+      openModal();
+    });
+
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const url = this.dataset.actionUrl;
+      if (!url) { alert('Falta url de edición'); return; }
+      const fd = new FormData(this);
+      try {
+        const res = await fetch(url, { method:'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' }});
+        const json = await res.json();
+        console.log('[modal] respuesta servidor', json);
+        if (json.success) {
+          const u = json.user || { id: fd.get('id'), fullname: fd.get('fullname'), email: fd.get('email'), id_rol: fd.get('id_rol') };
+          const row = document.querySelector('#row-' + u.id);
+          if (row) {
+            row.querySelector('.cell-fullname').textContent = u.fullname;
+            row.querySelector('.cell-email').textContent = u.correo || u.email;
+            row.querySelector('.cell-role').textContent = u.id_rol;
+          }
+          closeModal();
+        } else {
+          alert(json.message || 'Error al actualizar');
+        }
+      } catch (err) {
+        console.error('[modal] error fetch', err);
+        alert('Error de red al intentar guardar');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initModal);
+  } else {
+    initModal();
+  }
+})();
+</script>
+{% endblock %}
